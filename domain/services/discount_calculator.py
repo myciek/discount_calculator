@@ -1,12 +1,14 @@
+from collections.abc import Sequence
+
 from domain.entities.cart_item import CartItem
 from domain.value_objects.discount import Discount
 from domain.value_objects.money import Money
 
 
 class DiscountCalculator:
-    discounts: list[Discount]
+    discounts: Sequence[Discount]
 
-    def __init__(self, discounts: list[Discount]) -> None:
+    def __init__(self, discounts: Sequence[Discount]) -> None:
         if not discounts:
             raise ValueError("at least one discount is required")
         self.discounts = discounts
