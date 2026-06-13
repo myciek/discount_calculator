@@ -10,40 +10,39 @@ class DiscountCalculator:
         if not discounts:
             raise ValueError("at least one discount is required")
         self.discounts = discounts
-        self._validate_discounts()
 
-    def _validate_discounts(self) -> None:
-        # No duplicate product-specific discounts of the same type per product_code
-        seen: set[tuple[str | None, type]] = set()
-        for d in self.discounts:
-            key = (d.product_code, type(d))
-            if key in seen:
-                raise ValueError(
-                    f"duplicate {type(d).__name__} for product_code={d.product_code!r}"
-                )
-            seen.add(key)
-
-    def calculate(self, items: list[CartItem]) -> Money:
+    def calculate(self, items: list[CartItem]) -> list[Money]:
         if not items:
             raise ValueError("at least one cart item is required")
 
-        currency = items[0].price.currency
-        total = 0
-
+        by_currency: dict[str, list[CartItem]] = {}
         for item in items:
-            matching = self._matching_discounts(item)
-            if not matching:
-                total += item.price.amount * item.quantity
-                continue
+            by_currency.setdefault(item.price.currency, []).append(item)
 
-            best = self._best_discount(matching, item)
-            line_total = best.apply(item.price, item.quantity)
-            total += line_total.amount
+        totals: list[Money] = []
+        for currency, currency_items in by_currency.items():
+            total = 0
+            for item in currency_items:
+                matching = self._matching_discounts(item)
+                if not matching:
+                    total += item.price.amount * item.quantity
+                    continue
 
-        return Money(total, currency)
+                best = self._best_discount(matching, item)
+                line_total = best.apply(item.price, item.quantity)
+                total += line_total.amount
+
+            totals.append(Money(total, currency))
+
+        return totals
 
     def _matching_discounts(self, item: CartItem) -> list[Discount]:
-        return [d for d in self.discounts if d.product_code is None or d.product_code == item.code]
+        return [
+            d
+            for d in self.discounts
+            if (d.product_code is None or d.product_code == item.code)
+            and d.currency_compatible(item.price.currency)
+        ]
 
     @staticmethod
     def _best_discount(discounts: list[Discount], item: CartItem) -> Discount:

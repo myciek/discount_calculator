@@ -1,0 +1,11 @@
+[discounts]
+type,product_code,amount,currency,rate,min_quantity
+fixed,,100,EUR,,
+percentage,ITEM1,,,10,
+volume,ITEM3,200,EUR,,3
+
+[items]
+code,price_amount,price_currency,quantity
+ITEM1,500,EUR,1
+ITEM2,400,EUR,2
+ITEM3,300,EUR,3

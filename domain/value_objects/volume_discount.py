@@ -20,7 +20,14 @@ class VolumeDiscount(Discount):
         if self.min_quantity < 2:
             raise ValueError("VolumeDiscount min_quantity must be at least 2")
 
+    def currency_compatible(self, currency: str) -> bool:
+        return self.amount.currency == currency
+
     def apply(self, price: Money, quantity: int) -> Money:
+        if price.currency != self.amount.currency:
+            raise ValueError(
+                f"currency mismatch: item={price.currency}, discount={self.amount.currency}"
+            )
         if quantity < self.min_quantity:
             line_total = price.amount * quantity
             return Money(line_total, price.currency)

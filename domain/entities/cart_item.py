@@ -17,14 +17,3 @@ class CartItem:
             raise ValueError("code must not be empty")
         if self.quantity <= 0:
             raise ValueError("quantity must be positive")
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, CartItem):
-            return NotImplemented
-        return self.code == other.code
-
-    def __hash__(self) -> int:
-        return hash(self.code)
-
-    def __repr__(self) -> str:
-        return f"CartItem(code='{self.code}', price={self.price}, quantity={self.quantity})"

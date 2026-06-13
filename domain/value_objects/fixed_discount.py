@@ -16,7 +16,14 @@ class FixedDiscount(Discount):
         if self.amount.amount <= 0:
             raise ValueError("FixedDiscount amount must be positive")
 
+    def currency_compatible(self, currency: str) -> bool:
+        return self.amount.currency == currency
+
     def apply(self, price: Money, quantity: int) -> Money:
+        if price.currency != self.amount.currency:
+            raise ValueError(
+                f"currency mismatch: item={price.currency}, discount={self.amount.currency}"
+            )
         line_total = price.amount * quantity
         discounted = line_total - self.amount.amount
         return Money(max(discounted, 0), price.currency)
